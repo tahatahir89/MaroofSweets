@@ -1,0 +1,115 @@
+// Fallback data so the storefront looks and works fully even before the
+// backend/database is connected. Every page tries the real API first
+// (see src/api/axios.js) and only falls back to this data on failure.
+
+export const categories = [
+  { _id: "cakes", name: "Cakes", slug: "cakes", description: "Layered, frosted, made for the moment.", image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=800&auto=format&fit=crop" },
+  { _id: "pastries", name: "Pastries", slug: "pastries", description: "Flaky, buttery, baked fresh daily.", image: "https://images.unsplash.com/photo-1509365465985-25d11c17e812?q=80&w=800&auto=format&fit=crop" },
+  { _id: "traditional-sweets", name: "Traditional Sweets", slug: "traditional-sweets", description: "Classic mithai, done right.", image: "https://images.unsplash.com/photo-1601303516534-1a2e10093c50?q=80&w=800&auto=format&fit=crop" },
+  { _id: "donuts", name: "Donuts", slug: "donuts", description: "Glazed, filled, sprinkled.", image: "https://images.unsplash.com/photo-1551024506-0bccd828d307?q=80&w=800&auto=format&fit=crop" },
+  { _id: "cupcakes", name: "Cupcakes", slug: "cupcakes", description: "Single-serve celebrations.", image: "https://images.unsplash.com/photo-1587668178277-295251f900ce?q=80&w=800&auto=format&fit=crop" },
+  { _id: "cookies", name: "Cookies", slug: "cookies", description: "Crisp edges, soft centers.", image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?q=80&w=800&auto=format&fit=crop" },
+  { _id: "gift-boxes", name: "Gift Boxes", slug: "gift-boxes", description: "Curated boxes for every occasion.", image: "https://images.unsplash.com/photo-1607478900766-efe13248b125?q=80&w=800&auto=format&fit=crop" },
+];
+
+export const products = [
+  {
+    _id: "p1", name: "Chocolate Fudge Cake", slug: "chocolate-fudge-cake", category: categories[0],
+    shortDescription: "Rich layers of fudge cake with silky chocolate ganache.",
+    description: "Three layers of dense chocolate fudge sponge, brushed with coffee syrup and finished in a glossy dark chocolate ganache. Baked fresh to order.",
+    ingredients: ["Belgian dark chocolate", "Butter", "Free-range eggs", "Cocoa", "Fresh cream", "Cane sugar"],
+    images: ["https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 1499,
+    variants: [
+      { label: "1 Pound", price: 1499 }, { label: "2 Pound", price: 2799 },
+      { label: "3 Pound", price: 3999 }, { label: "5 Pound", price: 6299 },
+    ],
+    isFeatured: true, rating: 4.8, numReviews: 214, tags: ["bestseller", "chocolate"],
+  },
+  {
+    _id: "p2", name: "Red Velvet Cake", slug: "red-velvet-cake", category: categories[0],
+    shortDescription: "Velvety cocoa sponge with cream cheese frosting.",
+    description: "A Southern classic reimagined — deep red cocoa sponge, tangy cream cheese frosting, finished with a dusting of red velvet crumb.",
+    ingredients: ["Cocoa", "Buttermilk", "Cream cheese", "Vanilla", "Butter"],
+    images: ["https://images.unsplash.com/photo-1586788680434-30d324b2d46f?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 1699,
+    variants: [{ label: "1 Pound", price: 1699 }, { label: "2 Pound", price: 3199 }, { label: "3 Pound", price: 4599 }],
+    isFeatured: true, rating: 4.9, numReviews: 187, tags: ["bestseller"],
+  },
+  {
+    _id: "p3", name: "Fresh Cream Cake", slug: "fresh-cream-cake", category: categories[0],
+    shortDescription: "Light vanilla sponge with whipped fresh cream.",
+    description: "Soft vanilla sponge layered with fresh whipped cream and seasonal fruit — light, not-too-sweet, and always a crowd favorite.",
+    ingredients: ["Fresh cream", "Vanilla", "Seasonal fruit", "Butter"],
+    images: ["https://images.unsplash.com/photo-1535141192574-5d4897c12636?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 1399,
+    variants: [{ label: "1 Pound", price: 1399 }, { label: "2 Pound", price: 2599 }],
+    isFeatured: true, rating: 4.7, numReviews: 132, tags: [],
+  },
+  {
+    _id: "p4", name: "Gulab Jamun", slug: "gulab-jamun", category: categories[2],
+    shortDescription: "Soft milk-solid dumplings soaked in rose-cardamom syrup.",
+    description: "Hand-rolled khoya dumplings, deep-fried to a deep gold and soaked in warm rose-cardamom syrup. A Maroof Sweets signature.",
+    ingredients: ["Khoya", "Rose water", "Cardamom", "Sugar syrup"],
+    images: ["https://images.unsplash.com/photo-1601303516534-1a2e10093c50?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 899,
+    variants: [{ label: "500g", price: 899 }, { label: "1kg", price: 1699 }],
+    isFeatured: true, rating: 4.9, numReviews: 301, tags: ["bestseller", "traditional"],
+  },
+  {
+    _id: "p5", name: "Rasmalai", slug: "rasmalai", category: categories[2],
+    shortDescription: "Soft paneer discs in saffron-cardamom milk.",
+    description: "Delicate paneer discs simmered in reduced, saffron-and-cardamom-scented milk, chilled and topped with pistachio.",
+    ingredients: ["Paneer", "Full-cream milk", "Saffron", "Cardamom", "Pistachio"],
+    images: ["https://images.unsplash.com/photo-1606755962773-d324e0a13086?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 999,
+    variants: [{ label: "500g", price: 999 }, { label: "1kg", price: 1899 }],
+    isFeatured: true, rating: 4.8, numReviews: 176, tags: ["traditional"],
+  },
+  {
+    _id: "p6", name: "Chocolate Brownies", slug: "chocolate-brownies", category: categories[1],
+    shortDescription: "Fudgy, dense, walnut-studded brownies.",
+    description: "Dense, fudgy brownies loaded with dark chocolate chunks and toasted walnuts. Baked in small batches.",
+    ingredients: ["Dark chocolate", "Walnuts", "Butter", "Cocoa"],
+    images: ["https://images.unsplash.com/photo-1607920591413-4ec007e70023?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 699,
+    variants: [{ label: "Box of 6", price: 699 }, { label: "Box of 12", price: 1299 }],
+    isFeatured: false, rating: 4.6, numReviews: 98, tags: [],
+  },
+  {
+    _id: "p7", name: "Cream Pastry", slug: "cream-pastry", category: categories[1],
+    shortDescription: "Single-serve sponge with fresh cream.",
+    description: "A single-serve slice of vanilla sponge, layered with fresh cream — light, elegant, perfect with tea.",
+    ingredients: ["Fresh cream", "Vanilla sponge"],
+    images: ["https://images.unsplash.com/photo-1519869325930-281384150729?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 249,
+    variants: [],
+    isFeatured: false, rating: 4.5, numReviews: 64, tags: [],
+  },
+  {
+    _id: "p8", name: "Assorted Donuts", slug: "assorted-donuts", category: categories[3],
+    shortDescription: "Glazed, chocolate, sprinkle — a mixed dozen.",
+    description: "A dozen fresh donuts across our favorite finishes: classic glaze, chocolate ganache, and rainbow sprinkle.",
+    ingredients: ["Enriched dough", "Chocolate", "Glaze"],
+    images: ["https://images.unsplash.com/photo-1551024506-0bccd828d307?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 1199,
+    variants: [{ label: "Box of 6", price: 649 }, { label: "Box of 12", price: 1199 }],
+    isFeatured: true, rating: 4.7, numReviews: 145, tags: ["bestseller"],
+  },
+  {
+    _id: "p9", name: "Premium Sweet Box", slug: "premium-sweet-box", category: categories[6],
+    shortDescription: "A curated box of our finest mithai.",
+    description: "Our most-gifted box — a curated assortment of gulab jamun, barfi, and rasmalai, packed in a premium keepsake box.",
+    ingredients: ["Assorted traditional sweets"],
+    images: ["https://images.unsplash.com/photo-1607478900766-efe13248b125?q=80&w=1200&auto=format&fit=crop"],
+    basePrice: 2499,
+    variants: [{ label: "Small (1kg)", price: 2499 }, { label: "Large (2kg)", price: 4499 }],
+    isFeatured: true, rating: 5.0, numReviews: 89, tags: ["bestseller", "gifting"],
+  },
+];
+
+export const deliveryZones = [
+  { _id: "z1", name: "Within Local Area", charge: 150, estimatedTime: "30–60 minutes" },
+  { _id: "z2", name: "Nearby Areas", charge: 200, estimatedTime: "45–75 minutes" },
+  { _id: "z3", name: "Outside Main Area", charge: 300, estimatedTime: "60–120 minutes" },
+];

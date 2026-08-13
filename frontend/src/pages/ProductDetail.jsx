@@ -4,9 +4,11 @@ import { Minus, Plus, Heart, Truck, ShieldCheck } from "lucide-react";
 import api from "../api/axios.js";
 import { products as mockProducts } from "../data/mockData.js";
 import StarRating from "../components/StarRating.jsx";
+import StarRatingInput from "../components/StarRatingInput.jsx";
 import WhatsAppButton from "../components/WhatsAppButton.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { PLACEHOLDER_IMAGE } from "../utils/placeholder.js";
 
 export default function ProductDetail() {
@@ -18,24 +20,39 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
   const { isWishlisted, toggle } = useWishlist();
+  const { user } = useAuth();
+
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewSuccess, setReviewSuccess] = useState(false);
+
+  const fetchProduct = async () => {
+    try {
+      const { data } = await api.get(`/products/${slug}`);
+      setProduct(data);
+      setVariant((prev) => prev || data.variants?.[0] || null);
+    } catch {
+      const found = mockProducts.find((p) => p.slug === slug);
+      setProduct(found || null);
+      setVariant((prev) => prev || found?.variants?.[0] || null);
+    }
+  };
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const { data } = await api.get(`/products/${slug}`);
-        setProduct(data);
-        setVariant(data.variants?.[0] || null);
-      } catch {
-        const found = mockProducts.find((p) => p.slug === slug);
-        setProduct(found || null);
-        setVariant(found?.variants?.[0] || null);
-      } finally {
-        setLoading(false);
-        setActiveImage(0);
-        setQuantity(1);
-      }
-    })();
+    setLoading(true);
+    setVariant(null);
+    fetchProduct().finally(() => {
+      setLoading(false);
+      setActiveImage(0);
+      setQuantity(1);
+      setReviewRating(0);
+      setReviewComment("");
+      setReviewSuccess(false);
+      setReviewError("");
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
   if (loading) return <div className="max-w-7xl mx-auto px-5 py-24 text-center text-maroof-ink/50">Loading...</div>;
@@ -50,9 +67,32 @@ export default function ProductDetail() {
   }
 
   const price = variant?.price ?? product.basePrice;
+  const myReview = user ? product.reviews?.find((r) => (r.user?._id || r.user) === user._id) : null;
+
+  const submitReview = async (e) => {
+    e.preventDefault();
+    if (!reviewRating) {
+      setReviewError("Please select a star rating.");
+      return;
+    }
+    setReviewSubmitting(true);
+    setReviewError("");
+    try {
+      await api.post(`/products/${product._id}/reviews`, { rating: reviewRating, comment: reviewComment });
+      setReviewSuccess(true);
+      setReviewComment("");
+      setReviewRating(0);
+      await fetchProduct();
+    } catch (err) {
+      setReviewError(err.response?.data?.message || "Could not submit your review — please try again.");
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-5 md:px-8 py-14 grid md:grid-cols-2 gap-12">
+    <div className="max-w-7xl mx-auto px-5 md:px-8 py-14">
+    <div className="grid md:grid-cols-2 gap-12">
       <div>
         <div className="rounded-xl2 overflow-hidden bg-maroof-softpink aspect-square">
           <img src={product.images?.[activeImage] || PLACEHOLDER_IMAGE} alt={product.name} className="w-full h-full object-cover" />
@@ -144,6 +184,57 @@ export default function ProductDetail() {
           </div>
         )}
       </div>
+    </div>
+
+    <div className="mt-16 max-w-3xl">
+      <h2 className="font-display text-2xl font-semibold mb-6">Customer Reviews</h2>
+
+      {product.reviews?.length > 0 ? (
+        <div className="space-y-5 mb-10">
+          {product.reviews.map((r, i) => (
+            <div key={r._id || i} className="border-b border-maroof-pink/40 pb-5 last:border-0">
+              <div className="flex items-center justify-between">
+                <span className="font-medium">{r.name}</span>
+                <span className="text-xs text-maroof-ink/40">{r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ""}</span>
+              </div>
+              <StarRating rating={r.rating} />
+              {r.comment && <p className="text-sm text-maroof-ink/70 mt-2">{r.comment}</p>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-maroof-ink/50 mb-10">No reviews yet — be the first to share what you thought.</p>
+      )}
+
+      {!user ? (
+        <p className="text-sm text-maroof-ink/60">
+          <Link to="/login" className="text-maroof-red hover-underline font-medium">Log in</Link> to write a review.
+        </p>
+      ) : myReview ? (
+        <p className="text-sm text-maroof-ink/60">You've already reviewed this product — thanks for your feedback!</p>
+      ) : (
+        <form onSubmit={submitReview} className="bg-white rounded-xl2 shadow-card p-6 space-y-4">
+          <h3 className="font-semibold">Write a Review</h3>
+          <StarRatingInput value={reviewRating} onChange={setReviewRating} />
+          <textarea
+            value={reviewComment}
+            onChange={(e) => setReviewComment(e.target.value)}
+            placeholder="Share your thoughts about this product (optional)"
+            rows={3}
+            className="input"
+          />
+          {reviewError && <p className="text-sm text-red-600">{reviewError}</p>}
+          {reviewSuccess && <p className="text-sm text-green-700">Thanks — your review has been posted!</p>}
+          <button
+            type="submit"
+            disabled={reviewSubmitting}
+            className="bg-maroof-red text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-maroof-darkred transition-colors disabled:opacity-60"
+          >
+            {reviewSubmitting ? "Submitting..." : "Submit Review"}
+          </button>
+        </form>
+      )}
+    </div>
     </div>
   );
 }

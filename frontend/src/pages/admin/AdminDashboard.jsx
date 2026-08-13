@@ -37,7 +37,6 @@ export default function AdminDashboard() {
           </div>
         ))}
       </div>
-      <p className="text-sm text-maroof-ink/50 mt-6">Connect the backend (see /backend README) to see live figures here.</p>
     </AdminLayout>
   );
 }

@@ -1,10 +1,11 @@
 // Run with: npm run seed
-// Creates an initial admin user and a starter set of categories/products.
+// Creates an initial admin user, starter categories, and starter delivery
+// zones. Does NOT create any sample/demo products — add your real products
+// through the admin dashboard (/admin/products) after seeding.
 import dotenv from "dotenv";
 import { connectDB } from "../config/db.js";
 import User from "../models/User.js";
 import Category from "../models/Category.js";
-import Product from "../models/Product.js";
 import DeliveryZone from "../models/DeliveryZone.js";
 
 dotenv.config();
@@ -37,47 +38,6 @@ const run = async () => {
     await Category.updateOne({ slug: cat.slug }, { $setOnInsert: cat }, { upsert: true });
   }
   console.log("Categories seeded");
-
-  const cakeCategory = await Category.findOne({ slug: "cakes" });
-  const sweetCategory = await Category.findOne({ slug: "traditional-sweets" });
-
-  const sampleProducts = [
-    {
-      name: "Chocolate Fudge Cake",
-      slug: "chocolate-fudge-cake",
-      category: cakeCategory._id,
-      shortDescription: "Rich layers of fudge cake with silky chocolate ganache.",
-      basePrice: 1499,
-      variants: [
-        { label: "1 Pound", price: 1499, stock: 20 },
-        { label: "2 Pound", price: 2799, stock: 15 },
-        { label: "3 Pound", price: 3999, stock: 10 },
-        { label: "5 Pound", price: 6299, stock: 5 },
-      ],
-      images: [],
-      isFeatured: true,
-      stock: 50,
-    },
-    {
-      name: "Gulab Jamun",
-      slug: "gulab-jamun",
-      category: sweetCategory._id,
-      shortDescription: "Soft milk-solid dumplings soaked in rose-cardamom syrup.",
-      basePrice: 899,
-      variants: [
-        { label: "500g", price: 899, stock: 30 },
-        { label: "1kg", price: 1699, stock: 20 },
-      ],
-      images: [],
-      isFeatured: true,
-      stock: 50,
-    },
-  ];
-
-  for (const p of sampleProducts) {
-    await Product.updateOne({ slug: p.slug }, { $setOnInsert: p }, { upsert: true });
-  }
-  console.log("Sample products seeded");
 
   const zones = [
     { name: "Within Local Area", areas: ["Local"], charge: 150, estimatedTime: "30-60 minutes" },

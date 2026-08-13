@@ -1,33 +1,41 @@
 import express from "express";
 import multer from "multer";
-import path from "path";
+import cloudinary from "../config/cloudinary.js";
 import { protect, admin } from "../middleware/authMiddleware.js";
 
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, "uploads/");
-  },
-  filename(req, file, cb) {
-    cb(null, `${Date.now()}-${file.originalname.replace(/\s+/g, "-")}`);
+// Files are held in memory only (never written to local disk) and streamed
+// straight to Cloudinary — this works identically on a normal server, on
+// Render/Railway, and on Vercel serverless, where local disk isn't reliable.
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB per image
+  fileFilter: (req, file, cb) => {
+    const allowed = /^image\/(jpeg|png|webp)$/;
+    if (allowed.test(file.mimetype)) return cb(null, true);
+    cb(new Error("Only JPG, PNG, or WebP images are allowed"));
   },
 });
 
-function checkFileType(file, cb) {
-  const allowed = /jpe?g|png|webp/;
-  const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-  const mime = allowed.test(file.mimetype);
-  if (ext && mime) return cb(null, true);
-  cb(new Error("Only image files (jpg, jpeg, png, webp) are allowed"));
-}
-
-const upload = multer({ storage, fileFilter: (req, file, cb) => checkFileType(file, cb) });
+const uploadBufferToCloudinary = (buffer) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "maroof-sweets/products" },
+      (err, result) => (err ? reject(err) : resolve(result))
+    );
+    stream.end(buffer);
+  });
 
 const router = express.Router();
-router.post("/", protect, admin, upload.single("image"), (req, res) => {
-  // Return an absolute URL so it still resolves correctly when the frontend
-  // (e.g. Vercel) and backend (e.g. Railway) are on different domains.
-  const url = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
-  res.json({ url });
+router.post("/", protect, admin, upload.single("image"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "No image file provided" });
+    }
+    const result = await uploadBufferToCloudinary(req.file.buffer);
+    res.json({ url: result.secure_url });
+  } catch (err) {
+    res.status(500).json({ message: err.message || "Image upload failed" });
+  }
 });
 
 export default router;

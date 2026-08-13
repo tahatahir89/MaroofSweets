@@ -37,7 +37,7 @@ const orderSchema = new mongoose.Schema(
     discount: { type: Number, default: 0 },
     couponCode: { type: String },
     total: { type: Number, required: true },
-    paymentMethod: { type: String, enum: ["jazzcash", "easypaisa", "cod"], required: true },
+    paymentMethod: { type: String, enum: ["cod"], default: "cod", required: true },
     paymentStatus: { type: String, enum: ["pending", "paid", "failed"], default: "pending" },
     status: {
       type: String,

@@ -39,10 +39,8 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="text-white font-semibold mb-4 text-sm tracking-wide uppercase">Payment Methods</h4>
+          <h4 className="text-white font-semibold mb-4 text-sm tracking-wide uppercase">Payment</h4>
           <ul className="space-y-2 text-sm text-maroof-pink/80">
-            <li>JazzCash</li>
-            <li>Easypaisa</li>
             <li>Cash on Delivery</li>
           </ul>
         </div>

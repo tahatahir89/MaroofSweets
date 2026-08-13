@@ -16,7 +16,6 @@ export default function Checkout() {
   const [step, setStep] = useState(0);
   const [zones, setZones] = useState(mockZones);
   const [zoneId, setZoneId] = useState("");
-  const [settings, setSettings] = useState({ codEnabled: true, jazzcashEnabled: false, easypaisaEnabled: false });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
@@ -36,10 +35,6 @@ export default function Checkout() {
         const { data } = await api.get("/delivery-zones");
         if (data?.length) setZones(data);
       } catch { /* fallback zones */ }
-      try {
-        const { data } = await api.get("/settings");
-        setSettings(data);
-      } catch { /* defaults already set */ }
       if (user) {
         try {
           const { data } = await api.get("/auth/me");
@@ -254,19 +249,13 @@ export default function Checkout() {
         {step === 2 && (
           <div className="bg-white rounded-xl2 shadow-card p-6 space-y-4">
             <h2 className="font-display text-xl font-semibold">Payment</h2>
-            {[
-              { id: "jazzcash", label: "JazzCash", enabled: settings.jazzcashEnabled ?? true },
-              { id: "easypaisa", label: "Easypaisa", enabled: settings.easypaisaEnabled ?? true },
-              { id: "cod", label: "Cash on Delivery", enabled: settings.codEnabled ?? true },
-            ].map((m) => (
-              <label key={m.id} className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer ${form.paymentMethod === m.id ? "border-maroof-red bg-maroof-softpink" : "border-maroof-pink"}`}>
-                <input type="radio" name="payment" checked={form.paymentMethod === m.id} onChange={() => setForm((f) => ({ ...f, paymentMethod: m.id }))} />
-                <span className="font-medium">{m.label}</span>
-              </label>
-            ))}
-            {form.paymentMethod !== "cod" && (
-              <p className="text-xs text-maroof-ink/50">You'll be redirected to {form.paymentMethod === "jazzcash" ? "JazzCash" : "Easypaisa"}'s secure payment page to complete your order.</p>
-            )}
+            <div className="flex items-center gap-3 p-4 rounded-lg border border-maroof-red bg-maroof-softpink">
+              <div className="w-4 h-4 rounded-full border-2 border-maroof-red flex items-center justify-center">
+                <div className="w-2 h-2 rounded-full bg-maroof-red" />
+              </div>
+              <span className="font-medium">Cash on Delivery</span>
+            </div>
+            <p className="text-xs text-maroof-ink/50">Pay in cash when your order arrives. Please have the exact amount ready if possible.</p>
           </div>
         )}
 

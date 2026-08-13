@@ -36,20 +36,18 @@ so you can preview the design immediately.
 - **Storefront**: home, category browsing, search, product detail with size/weight variants, cart, 3-step
   checkout (customer info → delivery address → payment), order confirmation, order tracking timeline,
   customer account/orders, WhatsApp ordering button.
-- **Payments**: JazzCash, Easypaisa, and Cash on Delivery are wired into the checkout flow and order model.
-  Real merchant credentials stay server-side in `backend/.env` — see `backend/README.md` for how to plug in
-  the actual JazzCash/Easypaisa APIs.
+- **Payments**: Cash on Delivery only, by design — online gateways (JazzCash/Easypaisa) were left out to
+  avoid merchant-account approval overhead. See `backend/README.md` if you want to add one back later.
 - **Backend**: full REST API with JWT auth, product/category/order/delivery-zone/coupon CRUD, server-side
   price recalculation on every order (never trusts the frontend's totals), and role-based admin routes.
-- **Admin dashboard**: product, category, order-status, and delivery-zone management (`/admin` — requires an
-  admin account, e.g. the one created by `npm run seed`).
+- **Admin dashboard**: product (with Cloudinary-backed image upload), category, order-status, delivery-zone, and customer-message
+  management (`/admin` — requires an admin account, e.g. the one created by `npm run seed`).
 
 ## What's intentionally left for you to finish
 
-This is a strong, working foundation — not every one of the 40+ items in the original brief is fully built out
-(e.g. wishlist UI, saved-address management UI, live JazzCash/Easypaisa API calls, image upload wiring in the
-admin product form, password reset emails). The backend models, routes, and controllers for all of these
-already exist — see `backend/README.md` — so extending the frontend to call them is straightforward.
+This is a strong, working foundation. The main gaps still open: password reset emails, and an actual online
+payment gateway if you decide you want one later (the Order model and checkout flow are structured so one
+slots in cleanly — see `backend/README.md`).
 
 ## Design
 

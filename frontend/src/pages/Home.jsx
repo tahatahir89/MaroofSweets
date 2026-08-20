@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import api from "../api/axios.js";
-import { categories as mockCategories, products as mockProducts } from "../data/mockData.js";
+import { categories as mockCategories } from "../data/mockData.js";
 import CategoryCard from "../components/CategoryCard.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import SkeletonCard from "../components/SkeletonCard.jsx";
@@ -37,7 +37,7 @@ function Stat({ value, suffix, label }) {
 
 export default function Home() {
   const [categories, setCategories] = useState(mockCategories);
-  const [bestSellers, setBestSellers] = useState(mockProducts.filter((p) => p.isFeatured));
+  const [bestSellers, setBestSellers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,9 +48,10 @@ export default function Home() {
           api.get("/products", { params: { featured: true, limit: 9 } }),
         ]);
         if (catRes.data?.length) setCategories(catRes.data);
-        if (prodRes.data?.products?.length) setBestSellers(prodRes.data.products);
+        setBestSellers(prodRes.data?.products || []);
       } catch {
-        // fall back silently to bundled demo data
+        // Categories keep their bundled fallback (site structure, not fake
+        // products); best sellers just stays empty — see the empty state below.
       } finally {
         setLoading(false);
       }
@@ -123,9 +124,15 @@ export default function Home() {
             </Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
-            {loading
-              ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
-              : bestSellers.slice(0, 9).map((p) => <ProductCard key={p._id} product={p} />)}
+            {loading ? (
+              Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
+            ) : bestSellers.length > 0 ? (
+              bestSellers.slice(0, 9).map((p) => <ProductCard key={p._id} product={p} />)
+            ) : (
+              <p className="col-span-full text-center text-maroof-ink/50 py-10">
+                No featured products yet — check back soon, or browse the full menu.
+              </p>
+            )}
           </div>
         </div>
       </section>

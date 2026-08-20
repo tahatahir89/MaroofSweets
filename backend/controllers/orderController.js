@@ -182,3 +182,11 @@ export const cancelOrder = asyncHandler(async (req, res) => {
   await order.save();
   res.json(order);
 });
+
+// @route DELETE /api/orders (admin) — destructive, wipes all order history.
+// Protected by protect+admin at the route level; the frontend additionally
+// requires a two-step confirmation before ever calling this.
+export const clearAllOrders = asyncHandler(async (req, res) => {
+  const result = await Order.deleteMany({});
+  res.json({ message: "All orders have been cleared successfully.", deletedCount: result.deletedCount });
+});

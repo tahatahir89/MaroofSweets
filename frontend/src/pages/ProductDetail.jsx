@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Minus, Plus, Heart, Truck, ShieldCheck } from "lucide-react";
 import api from "../api/axios.js";
-import { products as mockProducts } from "../data/mockData.js";
 import StarRating from "../components/StarRating.jsx";
 import StarRatingInput from "../components/StarRatingInput.jsx";
 import WhatsAppButton from "../components/WhatsAppButton.jsx";
@@ -34,9 +33,9 @@ export default function ProductDetail() {
       setProduct(data);
       setVariant((prev) => prev || data.variants?.[0] || null);
     } catch {
-      const found = mockProducts.find((p) => p.slug === slug);
-      setProduct(found || null);
-      setVariant((prev) => prev || found?.variants?.[0] || null);
+      // Real failure or genuinely doesn't exist — never substitute fake/demo
+      // product data. The "Product not found" state below handles this.
+      setProduct(null);
     }
   };
 

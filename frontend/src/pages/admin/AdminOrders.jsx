@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 import api from "../../api/axios.js";
 import AdminLayout from "./AdminLayout.jsx";
+import ConfirmModal from "../../components/ConfirmModal.jsx";
 
 const STATUSES = ["pending", "confirmed", "preparing", "out_for_delivery", "delivered", "cancelled"];
 const STATUS_STYLES = {
@@ -13,10 +14,13 @@ const STATUS_STYLES = {
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [sortDir, setSortDir] = useState("desc"); // newest first by default
   const [expandedId, setExpandedId] = useState(null);
+  const [clearStep, setClearStep] = useState(0); // 0 = closed, 1 = first confirm, 2 = second confirm
+  const [clearing, setClearing] = useState(false);
 
   const load = async () => {
     try {
@@ -35,6 +39,23 @@ export default function AdminOrders() {
       load();
     } catch {
       setError("Could not update order status");
+    }
+  };
+
+  const confirmClearAll = async () => {
+    setClearing(true);
+    setError("");
+    try {
+      await api.delete("/orders");
+      setClearStep(0);
+      setSuccessMsg("All orders have been cleared successfully.");
+      setTimeout(() => setSuccessMsg(""), 4000);
+      load();
+    } catch {
+      setClearStep(0);
+      setError("Could not clear orders — please try again.");
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -58,6 +79,7 @@ export default function AdminOrders() {
   return (
     <AdminLayout title="Orders">
       {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+      {successMsg && <p className="text-sm text-green-700 mb-4">{successMsg}</p>}
 
       <div className="flex flex-wrap gap-3 mb-5">
         <input
@@ -75,6 +97,13 @@ export default function AdminOrders() {
           className="inline-flex items-center gap-1 px-4 py-2.5 rounded-lg border border-maroof-pink text-sm font-medium hover:bg-maroof-softpink"
         >
           Date {sortDir === "desc" ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+        </button>
+        <button
+          onClick={() => setClearStep(1)}
+          disabled={orders.length === 0}
+          className="ml-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <Trash2 size={14} /> Clear All Orders
         </button>
       </div>
 
@@ -136,6 +165,25 @@ export default function AdminOrders() {
         })}
         {filtered.length === 0 && <p className="text-center text-maroof-ink/50 text-sm py-10">No orders match, or backend not connected.</p>}
       </div>
+
+      <ConfirmModal
+        open={clearStep === 1}
+        title="Are you sure you want to clear all orders?"
+        message="This will permanently remove every order from the system."
+        confirmLabel="Continue"
+        onConfirm={() => setClearStep(2)}
+        onCancel={() => setClearStep(0)}
+      />
+      <ConfirmModal
+        open={clearStep === 2}
+        danger
+        disabled={clearing}
+        title="This action cannot be undone"
+        message="This will remove all orders from the customer/order database. This cannot be undone. Are you sure you want to continue?"
+        confirmLabel={clearing ? "Clearing..." : "Yes, Clear All Orders"}
+        onConfirm={confirmClearAll}
+        onCancel={() => setClearStep(0)}
+      />
     </AdminLayout>
   );
 }

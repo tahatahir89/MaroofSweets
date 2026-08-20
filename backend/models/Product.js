@@ -21,7 +21,7 @@ const reviewSchema = new mongoose.Schema(
 
 const productSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true, unique: true },
     slug: { type: String, required: true, unique: true, lowercase: true },
     category: { type: mongoose.Schema.Types.ObjectId, ref: "Category", required: true },
     shortDescription: { type: String, default: "" },

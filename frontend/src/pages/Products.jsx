@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import api from "../api/axios.js";
-import { categories as mockCategories, products as mockProducts } from "../data/mockData.js";
+import { categories as mockCategories } from "../data/mockData.js";
 import ProductCard from "../components/ProductCard.jsx";
 import SkeletonCard from "../components/SkeletonCard.jsx";
 
@@ -13,42 +13,40 @@ export default function Products() {
   const sort = searchParams.get("sort") || "";
 
   const [categories, setCategories] = useState(mockCategories);
-  const [products, setProducts] = useState(mockProducts);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [empty, setEmpty] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       setLoading(true);
+      setFetchError(false);
       try {
         const catRes = await api.get("/categories");
-        if (catRes.data?.length) setCategories(catRes.data);
+        if (!cancelled && catRes.data?.length) setCategories(catRes.data);
       } catch {
-        /* fallback to mock categories */
+        /* categories keep their bundled fallback — that's site structure, not fake catalog items */
       }
       try {
         const params = {};
         if (search) params.search = search;
         if (categoryFilter) params.category = categoryFilter;
         const prodRes = await api.get("/products", { params });
+        if (cancelled) return;
         setProducts(prodRes.data.products || []);
-        setEmpty(Boolean(prodRes.data.empty));
       } catch {
-        // Fallback: filter the bundled demo data client-side
-        let filtered = mockProducts;
-        if (categoryFilter) filtered = filtered.filter((p) => p.category.slug === categoryFilter);
-        if (search) {
-          const q = search.toLowerCase();
-          filtered = filtered.filter(
-            (p) => p.name.toLowerCase().includes(q) || p.shortDescription.toLowerCase().includes(q)
-          );
+        // Real failure to reach the backend — show an honest error state,
+        // never fake/demo products as a stand-in for real catalog data.
+        if (!cancelled) {
+          setProducts([]);
+          setFetchError(true);
         }
-        setProducts(filtered);
-        setEmpty(filtered.length === 0);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+    return () => { cancelled = true; };
   }, [search, categoryFilter]);
 
   const sorted = useMemo(() => {
@@ -104,10 +102,18 @@ export default function Products() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-10">
           {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
-      ) : empty || sorted.length === 0 ? (
+      ) : fetchError ? (
+        <div className="text-center py-24">
+          <div className="text-6xl mb-4">⚠️</div>
+          <h3 className="font-display text-xl font-semibold">Couldn't load products right now</h3>
+          <p className="text-maroof-ink/60 mt-2 text-sm">Please check your connection and try again shortly.</p>
+        </div>
+      ) : sorted.length === 0 ? (
         <div className="text-center py-24">
           <div className="text-6xl mb-4">🍪</div>
-          <h3 className="font-display text-xl font-semibold">No delicious treats found!</h3>
+          <h3 className="font-display text-xl font-semibold">
+            {categoryFilter && !search ? "No products available in this category." : "No delicious treats found!"}
+          </h3>
           <p className="text-maroof-ink/60 mt-2 text-sm">Try a different search term or browse another category.</p>
         </div>
       ) : (

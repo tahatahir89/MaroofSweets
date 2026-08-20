@@ -1,5 +1,6 @@
 import asyncHandler from "express-async-handler";
 import Product from "../models/Product.js";
+import Category from "../models/Category.js";
 
 // @route GET /api/products
 // Supports ?search=&category=&featured=&sort=&page=&limit=
@@ -8,8 +9,19 @@ export const getProducts = asyncHandler(async (req, res) => {
 
   const query = { isAvailable: true };
   if (search) query.$text = { $search: search };
-  if (category) query.category = category;
   if (featured) query.isFeatured = featured === "true";
+
+  if (category) {
+    // Product.category stores a Category ObjectId, but the frontend passes a
+    // human-readable slug (e.g. "cakes") in the URL for clean, shareable
+    // links. Resolve the slug to its real _id before filtering — comparing
+    // the raw slug string against an ObjectId field would never match.
+    const categoryDoc = await Category.findOne({ slug: category });
+    if (!categoryDoc) {
+      return res.json({ products: [], total: 0, page: Number(page), pages: 0, empty: true, message: "No delicious treats found!" });
+    }
+    query.category = categoryDoc._id;
+  }
 
   let sortOption = { createdAt: -1 };
   if (sort === "price_asc") sortOption = { basePrice: 1 };
